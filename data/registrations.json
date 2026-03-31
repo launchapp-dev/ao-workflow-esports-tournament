@@ -1,0 +1,140 @@
+{
+  "submitted_at": "2026-04-04T20:00:00Z",
+  "teams": [
+    {
+      "team_id": "team-001",
+      "team_name": "Neon Voltage",
+      "region": "NA",
+      "elo": 2150,
+      "win_rate_30d": 0.72,
+      "games_played_30d": 25,
+      "roster": [
+        { "player_id": "p001", "ign": "VoltageX", "rank": "Radiant", "age": 21 },
+        { "player_id": "p002", "ign": "Riftwalker", "rank": "Immortal 3", "age": 20 },
+        { "player_id": "p003", "ign": "Overclocked", "rank": "Radiant", "age": 22 },
+        { "player_id": "p004", "ign": "Sparky", "rank": "Immortal 3", "age": 19 },
+        { "player_id": "p005", "ign": "BoltStrike", "rank": "Radiant", "age": 23 }
+      ]
+    },
+    {
+      "team_id": "team-002",
+      "team_name": "Iron Citadel",
+      "region": "EU",
+      "elo": 2080,
+      "win_rate_30d": 0.65,
+      "games_played_30d": 31,
+      "roster": [
+        { "player_id": "p006", "ign": "FortressHold", "rank": "Radiant", "age": 24 },
+        { "player_id": "p007", "ign": "SteelWarden", "rank": "Immortal 3", "age": 22 },
+        { "player_id": "p008", "ign": "Ironclad", "rank": "Radiant", "age": 20 },
+        { "player_id": "p009", "ign": "BulwarkEU", "rank": "Immortal 3", "age": 21 },
+        { "player_id": "p010", "ign": "CastleKeeper", "rank": "Immortal 2", "age": 25 }
+      ]
+    },
+    {
+      "team_id": "team-003",
+      "team_name": "Phantom Strike",
+      "region": "APAC",
+      "elo": 1980,
+      "win_rate_30d": 0.60,
+      "games_played_30d": 28,
+      "roster": [
+        { "player_id": "p011", "ign": "GhostKiller", "rank": "Immortal 3", "age": 20 },
+        { "player_id": "p012", "ign": "ShadowFlick", "rank": "Immortal 3", "age": 19 },
+        { "player_id": "p013", "ign": "SpecterAP", "rank": "Immortal 2", "age": 21 },
+        { "player_id": "p014", "ign": "Haunt", "rank": "Immortal 3", "age": 22 },
+        { "player_id": "p015", "ign": "InvisibleBolt", "rank": "Immortal 2", "age": 18 }
+      ]
+    },
+    {
+      "team_id": "team-004",
+      "team_name": "Crimson Tide",
+      "region": "NA",
+      "elo": 1870,
+      "win_rate_30d": 0.58,
+      "games_played_30d": 22,
+      "roster": [
+        { "player_id": "p016", "ign": "RedWave", "rank": "Immortal 3", "age": 23 },
+        { "player_id": "p017", "ign": "TidalForce", "rank": "Immortal 2", "age": 21 },
+        { "player_id": "p018", "ign": "CrimsonOps", "rank": "Immortal 2", "age": 20 },
+        { "player_id": "p019", "ign": "SurgeNA", "rank": "Immortal 3", "age": 19 },
+        { "player_id": "p020", "ign": "Undertow", "rank": "Immortal 1", "age": 22 }
+      ]
+    },
+    {
+      "team_id": "team-005",
+      "team_name": "Arctic Wolves",
+      "region": "EU",
+      "elo": 1820,
+      "win_rate_30d": 0.55,
+      "games_played_30d": 18,
+      "roster": [
+        { "player_id": "p021", "ign": "TundraHowl", "rank": "Immortal 2", "age": 20 },
+        { "player_id": "p022", "ign": "IceFang", "rank": "Immortal 2", "age": 21 },
+        { "player_id": "p023", "ign": "FrostBite", "rank": "Immortal 1", "age": 22 },
+        { "player_id": "p024", "ign": "PolarPack", "rank": "Immortal 2", "age": 19 },
+        { "player_id": "p025", "ign": "ArcticStrike", "rank": "Immortal 1", "age": 23 }
+      ]
+    },
+    {
+      "team_id": "team-006",
+      "team_name": "Solar Flare",
+      "region": "APAC",
+      "elo": 1760,
+      "win_rate_30d": 0.53,
+      "games_played_30d": 30,
+      "roster": [
+        { "player_id": "p026", "ign": "BlazeAP", "rank": "Immortal 2", "age": 21 },
+        { "player_id": "p027", "ign": "Sunstrike", "rank": "Immortal 1", "age": 20 },
+        { "player_id": "p028", "ign": "Radiance", "rank": "Immortal 2", "age": 22 },
+        { "player_id": "p029", "ign": "CoronaAP", "rank": "Immortal 1", "age": 19 },
+        { "player_id": "p030", "ign": "SolarWind", "rank": "Diamond 3", "age": 24 }
+      ]
+    },
+    {
+      "team_id": "team-007",
+      "team_name": "Storm Protocol",
+      "region": "NA",
+      "elo": 1690,
+      "win_rate_30d": 0.50,
+      "games_played_30d": 27,
+      "roster": [
+        { "player_id": "p031", "ign": "ThunderCall", "rank": "Immortal 1", "age": 21 },
+        { "player_id": "p032", "ign": "LightningNA", "rank": "Diamond 3", "age": 20 },
+        { "player_id": "p033", "ign": "Thunderhead", "rank": "Immortal 1", "age": 22 },
+        { "player_id": "p034", "ign": "StormCel", "rank": "Diamond 3", "age": 19 },
+        { "player_id": "p035", "ign": "Nimbus", "rank": "Immortal 1", "age": 23 }
+      ]
+    },
+    {
+      "team_id": "team-008",
+      "team_name": "Dragon's Den",
+      "region": "APAC",
+      "elo": 1640,
+      "win_rate_30d": 0.48,
+      "games_played_30d": 20,
+      "roster": [
+        { "player_id": "p036", "ign": "DragonFire", "rank": "Diamond 3", "age": 22 },
+        { "player_id": "p037", "ign": "ScaleAP", "rank": "Diamond 3", "age": 21 },
+        { "player_id": "p038", "ign": "TalonStrike", "rank": "Immortal 1", "age": 20 },
+        { "player_id": "p039", "ign": "HoardKeeper", "rank": "Diamond 3", "age": 23 },
+        { "player_id": "p040", "ign": "WyvernAP", "rank": "Diamond 2", "age": 19 }
+      ]
+    },
+    {
+      "team_id": "team-009",
+      "team_name": "Void Runners",
+      "region": "EU",
+      "elo": 900,
+      "win_rate_30d": 0.40,
+      "games_played_30d": 5,
+      "roster": [
+        { "player_id": "p041", "ign": "VoidWalker", "rank": "Diamond 1", "age": 17 },
+        { "player_id": "p042", "ign": "EmptySpace", "rank": "Diamond 1", "age": 18 },
+        { "player_id": "p043", "ign": "NullEU", "rank": "Platinum 3", "age": 19 },
+        { "player_id": "p044", "ign": "VacuumEU", "rank": "Diamond 1", "age": 16 },
+        { "player_id": "p045", "ign": "AbyssEU", "rank": "Diamond 2", "age": 18 }
+      ]
+    }
+  ]
+}

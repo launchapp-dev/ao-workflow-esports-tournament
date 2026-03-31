@@ -1,0 +1,58 @@
+default_workflow_ref: tournament-setup
+
+workflows:
+  - id: tournament-setup
+    name: "Tournament Setup"
+    description: "Verifies registrations, generates seeded bracket, schedules matches, plans broadcasts — run once before tournament starts"
+    phases:
+      - collect-registrations
+      - seed-brackets
+      - generate-bracket
+      - schedule-matches
+      - plan-broadcast
+      - review-setup:
+          on_verdict:
+            rework:
+              target: generate-bracket
+          max_rework_attempts: 2
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true
+
+  - id: match-operations
+    name: "Match Operations"
+    description: "Monitors live results, updates bracket, handles disputes — runs every 30 min during active tournament"
+    phases:
+      - monitor-results
+      - update-bracket
+      - check-disputes:
+          on_verdict:
+            upheld:
+              target: resolve-dispute
+            replay:
+              target: resolve-dispute
+      - resolve-dispute:
+          on_verdict:
+            rework:
+              target: update-bracket
+          max_rework_attempts: 3
+      - calculate-standings
+
+  - id: tournament-closeout
+    name: "Tournament Closeout"
+    description: "Calculates prizes, generates analytics, compiles final report — run once after the final match"
+    phases:
+      - calculate-prizes
+      - generate-analytics
+      - compile-final-report
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true

@@ -1,0 +1,56 @@
+channels:
+  main:
+    name: "AO Open Main Stream"
+    platform: "twitch"
+    handle: "@aoopen_main"
+    max_concurrent: 1
+  secondary-1:
+    name: "AO Open Stream B"
+    platform: "twitch"
+    handle: "@aoopen_b"
+    max_concurrent: 1
+  secondary-2:
+    name: "AO Open Stream C"
+    platform: "youtube"
+    handle: "AO Open Gaming"
+    max_concurrent: 1
+
+casters:
+  - id: caster-01
+    name: "Alex Rivera"
+    role: play_by_play
+    region_specialty: NA
+    max_hours_per_day: 8
+  - id: caster-02
+    name: "Sam Chen"
+    role: analyst
+    region_specialty: APAC
+    max_hours_per_day: 6
+  - id: caster-03
+    name: "Mia Hoffmann"
+    role: play_by_play
+    region_specialty: EU
+    max_hours_per_day: 8
+  - id: caster-04
+    name: "Jordan Kim"
+    role: host
+    region_specialty: NA
+    max_hours_per_day: 10
+  - id: caster-05
+    name: "Priya Nair"
+    role: analyst
+    region_specialty: APAC
+    max_hours_per_day: 6
+
+broadcast_rules:
+  pre_show_duration_min: 15         # Pre-match coverage before each game
+  post_match_duration_min: 10       # Post-match interview/analysis
+  min_break_between_caster_sets: 30 # Minutes rest required between broadcasts
+  max_caster_hours_without_break: 4
+  priority_channels:
+    - main: [finals, semifinals, "seed1_vs_seed2"]
+    - secondary-1: [quarterfinals, "top8"]
+
+ad_slots:
+  frequency: "between_maps"
+  duration_sec: 30

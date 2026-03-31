@@ -1,0 +1,93 @@
+{
+  "prize_pool": {
+    "total": 10000.0,
+    "distributed": 8750.0,
+    "bonus_total": 1000.0,
+    "grand_total": 9750.0,
+    "currency": "USD",
+    "tie_handling": "equal_split\"   # Split prize equally among tied teams"
+  },
+  "placements": [
+    {
+      "placement": 1,
+      "label": "Champion",
+      "percentage": 40.0,
+      "amount": 4000.0,
+      "currency": "USD",
+      "team_id": null,
+      "team_name": null
+    },
+    {
+      "placement": 2,
+      "label": "Runner-Up",
+      "percentage": 20.0,
+      "amount": 2000.0,
+      "currency": "USD",
+      "team_id": null,
+      "team_name": null
+    },
+    {
+      "placement": 3,
+      "label": "3rd Place",
+      "percentage": 12.0,
+      "amount": 1200.0,
+      "currency": "USD",
+      "team_id": null,
+      "team_name": null
+    },
+    {
+      "placement": 4,
+      "label": "4th Place",
+      "percentage": 8.0,
+      "amount": 800.0,
+      "currency": "USD",
+      "team_id": null,
+      "team_name": null
+    },
+    {
+      "placement": "5-6",
+      "label": "Top 6",
+      "percentage": 5.0,
+      "amount": 500.0,
+      "currency": "USD",
+      "team_id": null,
+      "team_name": null
+    },
+    {
+      "placement": "7-8",
+      "label": "Top 8",
+      "percentage": 2.5,
+      "amount": 250.0,
+      "currency": "USD",
+      "team_id": null,
+      "team_name": null
+    }
+  ],
+  "bonus_prizes": [
+    {
+      "id": "mvp",
+      "label": "Tournament MVP",
+      "amount": 500.0,
+      "currency": "USD",
+      "notes": "Awarded to the standout individual performer",
+      "awarded_to": null
+    },
+    {
+      "id": "best_play",
+      "label": "Best Play Award",
+      "amount": 200.0,
+      "currency": "USD",
+      "notes": "Community-voted highlight of the tournament",
+      "awarded_to": null
+    },
+    {
+      "id": "sportsmanship",
+      "label": "Sportsmanship Award",
+      "amount": 300.0,
+      "currency": "USD",
+      "notes": "Awarded by tournament director to team displaying exemplary conduct",
+      "awarded_to": null
+    }
+  ],
+  "generated_at": "2026-03-31T04:14:30.364210Z"
+}

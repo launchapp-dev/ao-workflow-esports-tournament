@@ -1,0 +1,42 @@
+tournament_name: "AO Open Season 1"
+game: "Valorant"
+format: single_elimination   # single_elimination | double_elimination | swiss | round_robin
+best_of: 3                   # BO1, BO3, BO5
+team_size: 5
+max_teams: 16
+allowed_regions:
+  - NA
+  - EU
+  - APAC
+
+rank_requirements:
+  min_elo: 1000
+  max_elo: null              # null = no upper limit
+
+registration_deadline: "2026-04-05T23:59:59Z"
+tournament_start: "2026-04-10T17:00:00Z"
+tournament_end: "2026-04-12T23:00:00Z"
+venue_type: online           # online | lan
+
+time_zone_preferences:
+  NA: "America/New_York"
+  EU: "Europe/Berlin"
+  APAC: "Asia/Tokyo"
+
+match_rules:
+  map_pool:
+    - Ascent
+    - Bind
+    - Haven
+    - Lotus
+    - Pearl
+    - Split
+    - Sunset
+  overtime_rules: "sudden_death"
+  max_map_duration_min: 45
+  disconnect_grace_period_min: 10
+  valid_score_range:
+    min_rounds_to_win: 13
+    max_rounds_per_map: 25   # 13-12 OT or 25-24 in extended OT
+
+prize_notes: "See config/prize-pool.yaml"

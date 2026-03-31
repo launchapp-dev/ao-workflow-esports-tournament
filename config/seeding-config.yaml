@@ -1,0 +1,22 @@
+weights:
+  elo: 0.50          # Weight for ELO rating in composite seed score
+  win_rate: 0.30     # Weight for recent win rate (last 30 days)
+  head_to_head: 0.20 # Weight for head-to-head record vs other registered teams
+
+defaults:
+  elo: 1000          # Default ELO for teams with no rating history
+  win_rate: 0.50     # Default win rate for teams with insufficient game history
+
+minimum_games_played: 10   # Teams with fewer games use default win_rate
+
+regional_seeding:
+  enabled: true
+  strategy: "interleave"  # interleave | block
+  # interleave: alternate NA/EU/APAC seeds across the bracket
+  # block: group by region in bracket halves
+
+elo_normalization:
+  scale_min: 800
+  scale_max: 2400
+  normalized_min: 0
+  normalized_max: 100

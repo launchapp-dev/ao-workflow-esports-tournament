@@ -1,0 +1,311 @@
+phases:
+  # ─── Tournament Setup Workflow ───────────────────────────────────────────────
+
+  collect-registrations:
+    mode: agent
+    agent: tournament-director
+    directive: |
+      Read config/tournament-profile.yaml to understand the tournament rules.
+      Read data/registrations.json for all submitted team/player entries.
+
+      For each team, verify eligibility:
+      - Roster size matches the required team size in tournament-profile.yaml
+      - All players meet the minimum/maximum rank (ELO) requirements
+      - Team's declared region is in the allowed_regions list
+      - No players appear on multiple rosters
+
+      Write data/verified-participants.json with this structure:
+      {
+        "eligible": [ { "team_id": "...", "team_name": "...", "seed_elo": 0, "region": "...", "roster": [...] } ],
+        "rejected": [ { "team_id": "...", "team_name": "...", "reason": "..." } ],
+        "total_submitted": 0,
+        "total_eligible": 0,
+        "verified_at": "ISO timestamp"
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  seed-brackets:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "python3 scripts/calculate-seeding.py"]
+      cwd_mode: project_root
+      timeout_secs: 60
+
+  generate-bracket:
+    mode: agent
+    agent: bracket-manager
+    directive: |
+      Read data/seeding-results.json for the ordered seed list.
+      Read config/tournament-profile.yaml for the tournament format (format field).
+
+      Generate a complete bracket structure and write to data/bracket.json.
+
+      For single_elimination format:
+      - Match seed 1 vs seed N, seed 2 vs seed N-1, etc. in round 1
+      - Assign byes to top seeds if participant count is not a power of 2
+      - Structure: { "format": "single_elimination", "rounds": [ { "round": 1, "matches": [...] } ] }
+
+      Each match object:
+        { "match_id": "R1-M1", "round": 1, "team1": { "team_id": "...", "seed": 1 },
+          "team2": { "team_id": "...", "seed": 8 }, "status": "pending", "result": null }
+
+      For double_elimination: include "winners_bracket" and "losers_bracket" top-level keys.
+      For swiss: include "rounds" with all pairings for round 1 only (later rounds generated after results).
+
+      After writing bracket.json, write data/bracket-history/bracket-v1.json as a snapshot.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  schedule-matches:
+    mode: agent
+    agent: match-referee
+    directive: |
+      Read data/bracket.json for all pending round-1 matches.
+      Read data/verified-participants.json for team regions.
+      Read config/tournament-profile.yaml for match duration, format (best_of), and tournament_start.
+
+      Schedule every pending match with a time slot:
+      - Start from tournament_start timestamp in tournament-profile.yaml
+      - NA region teams: prefer slots between 18:00-23:00 EST (23:00-04:00 UTC)
+      - EU region teams: prefer slots between 18:00-23:00 CET (17:00-22:00 UTC)
+      - Mixed region matches: find overlapping windows
+      - Minimum 30 minutes between matches for the same team
+      - Estimate BO3 = 90 min, BO5 = 150 min
+
+      Write data/match-schedule.json:
+      {
+        "matches": [
+          { "match_id": "R1-M1", "scheduled_start": "ISO8601",
+            "estimated_duration_min": 90, "format": "BO3",
+            "team1_id": "...", "team2_id": "...", "status": "scheduled" }
+        ]
+      }
+
+      Flag any conflicts as warnings in a "scheduling_notes" array.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  plan-broadcast:
+    mode: agent
+    agent: broadcast-coordinator
+    directive: |
+      Read data/match-schedule.json for all scheduled matches.
+      Read data/bracket.json for team seeds (to prioritize high-profile matches).
+      Read config/broadcast-config.yaml for stream channels and caster pool.
+
+      Assign each match to a broadcast channel:
+      - Finals and semifinals always go to main channel
+      - High-seed matchups (both teams seeded 1-4) get main or secondary-1
+      - Lower-bracket/community interest matches get secondary streams
+      - Avoid scheduling two matches on the same channel at the same time
+
+      Write data/broadcast-plan.json:
+      {
+        "channels": { "main": [...], "secondary-1": [...], "secondary-2": [...] },
+        "assignments": [
+          { "match_id": "R1-M1", "channel": "main", "casters": ["...", "..."],
+            "start_time": "ISO8601", "pre_show_duration_min": 15, "estimated_duration_min": 90 }
+        ],
+        "viewer_guide": [
+          { "match_id": "R1-M1", "preview": "...", "significance": "..." }
+        ]
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  review-setup:
+    mode: agent
+    agent: tournament-director
+    directive: |
+      Review the complete tournament setup:
+      1. data/verified-participants.json — are rejection reasons fair and consistent?
+      2. data/bracket.json — is seeding applied correctly, are byes assigned to top seeds?
+      3. data/match-schedule.json — any time zone issues, same-team back-to-back conflicts?
+      4. data/broadcast-plan.json — are high-profile matches on main stream?
+
+      If everything is consistent and correct, return verdict: "approve"
+      If there are issues, return verdict: "rework" and list specific problems in reasoning.
+
+      Issues that warrant rework:
+      - Bracket seeding is wrong (high seeds facing each other in round 1)
+      - Schedule has the same team playing twice within 1 hour
+      - Broadcast plan puts a low-seed match on main stream over a featured matchup
+      - Missing matches in schedule (every bracket match must have a time slot)
+    capabilities:
+      mutates_state: false
+    decision_contract:
+      required_fields: [verdict, reasoning]
+      valid_verdicts: [approve, rework]
+
+  # ─── Match Operations Workflow ───────────────────────────────────────────────
+
+  monitor-results:
+    mode: agent
+    agent: match-referee
+    directive: |
+      Read data/match-schedule.json to identify matches that are past their scheduled_start time.
+      Read data/match-results.json for any newly submitted results (status: "submitted").
+
+      For each submitted result:
+      - Verify the match_id exists in the schedule
+      - Verify scores are in the valid range for the game (read config/tournament-profile.yaml)
+      - Check for duplicate entries (same match_id already confirmed)
+      - Mark valid results as "confirmed", flag invalid ones as "needs_review" with reason
+
+      Update data/match-results.json with validation status for each result.
+      Write a summary of what was processed to the "processing_log" field.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  update-bracket:
+    mode: agent
+    agent: bracket-manager
+    directive: |
+      Read data/match-results.json for all results with status "confirmed".
+      Read data/bracket.json for the current bracket state.
+
+      For each newly confirmed result:
+      - Update the match in bracket.json with the result and winner
+      - Advance the winner to the correct next-round slot
+      - For double elimination, route the loser to the correct losers-bracket slot
+      - Set the next-round match status to "pending"
+      - Update data/match-schedule.json to include newly created next-round matches
+
+      Write both data/bracket.json and data/match-schedule.json.
+      Snapshot the updated bracket to data/bracket-history/bracket-<timestamp>.json.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  check-disputes:
+    mode: agent
+    agent: match-referee
+    directive: |
+      Read data/disputes.json for all filed protests with status "pending".
+
+      For each pending dispute:
+      - Identify the match_id and read the corresponding result from data/match-results.json
+      - Evaluate the evidence (screenshots field, server_log_url, rule_citation)
+      - Check if the cited rule exists in config/tournament-profile.yaml match_rules section
+
+      Determine the appropriate verdict:
+      - "none": no pending disputes, or all pending disputes lack sufficient evidence to act
+      - "upheld": clear rule violation with evidence — ruling changes match outcome
+      - "replay": technical issue (server crash, disconnection) that affected match integrity
+
+      Return exactly one verdict covering the most severe open dispute.
+    capabilities:
+      mutates_state: false
+    decision_contract:
+      required_fields: [verdict, reasoning, dispute_id]
+      valid_verdicts: [none, upheld, replay]
+
+  resolve-dispute:
+    mode: agent
+    agent: tournament-director
+    directive: |
+      Read data/disputes.json for the dispute that was upheld or flagged for replay.
+      Read the relevant match from data/match-results.json and data/bracket.json.
+      Read config/tournament-profile.yaml for the official match rules.
+
+      Apply the ruling:
+      - For "upheld": reverse the match result, update winner in bracket.json and match-results.json
+      - For "replay": set match status back to "pending" in match-results.json, add to match-schedule.json
+
+      Write data/dispute-rulings.json (append if file exists):
+      {
+        "rulings": [
+          {
+            "dispute_id": "...",
+            "match_id": "...",
+            "verdict": "upheld|replay",
+            "ruling": "...",
+            "rule_cited": "...",
+            "action_taken": "...",
+            "ruled_at": "ISO8601",
+            "ruled_by": "tournament-director"
+          }
+        ]
+      }
+
+      Update the dispute status to "resolved" in data/disputes.json.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  calculate-standings:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "python3 scripts/calculate-standings.py"]
+      cwd_mode: project_root
+      timeout_secs: 60
+
+  # ─── Tournament Closeout Workflow ─────────────────────────────────────────────
+
+  calculate-prizes:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "python3 scripts/calculate-prizes.py"]
+      cwd_mode: project_root
+      timeout_secs: 60
+
+  generate-analytics:
+    mode: agent
+    agent: analytics-producer
+    directive: |
+      Read the following files to gather all tournament data:
+      - data/match-results.json (all completed matches with scores)
+      - data/bracket.json (full bracket advancement history)
+      - data/standings.json (final standings with win/loss records)
+      - data/disputes.json and data/dispute-rulings.json (controversy summary)
+      - config/tournament-profile.yaml (tournament name, game, format)
+
+      Compute comprehensive analytics and write to data/tournament-analytics.json:
+      {
+        "tournament": { "name": "...", "game": "...", "total_matches": 0, "total_teams": 0 },
+        "match_stats": { "average_duration_min": 0, "longest_match_id": "...", "upset_count": 0, "upset_rate": 0.0 },
+        "team_stats": [ { "team_id": "...", "wins": 0, "losses": 0, "map_win_rate": 0.0, "avg_score_diff": 0 } ],
+        "highlight_matches": [ { "match_id": "...", "reason": "...", "teams": "..." } ],
+        "dispute_summary": { "total_filed": 0, "upheld": 0, "replays": 0, "dismissed": 0 },
+        "tournament_mvp": { "team_id": "...", "reason": "..." },
+        "generated_at": "ISO8601"
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  compile-final-report:
+    mode: agent
+    agent: tournament-director
+    directive: |
+      Read all tournament data:
+      - data/tournament-analytics.json
+      - data/prize-distribution.json
+      - data/bracket.json
+      - data/dispute-rulings.json
+      - config/tournament-profile.yaml
+
+      Write reports/tournament-report.md with these sections:
+      1. Title and tournament overview (game, format, dates, total teams)
+      2. Final Results — ASCII bracket visualization showing advancement path
+      3. Prize Distribution — markdown table (place, team, prize amount)
+      4. Tournament Statistics — key stats from analytics (upsets, match count, duration)
+      5. Standout Performers — MVPs, highlight matches with brief descriptions
+      6. Dispute Log — table of disputes filed, rulings, actions taken
+      7. Broadcast Summary — channels used, peak concurrent matches
+      8. Closing Notes — thank you, next tournament dates if applicable
+
+      This report is public-facing. Write in a professional but engaging tone.
+      Ensure all team names, match IDs, and numbers are accurate — cross-reference the data.
+    capabilities:
+      mutates_state: true
+      writes_files: true
